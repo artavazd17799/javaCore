@@ -1,5 +1,5 @@
 package homeworks.employee;
-
+import homeworks.employee.exception.CompanyNotFoundException;
 public class CompanyStorage {
     private Company[] companies = new Company[10];
     private int size = 0;
@@ -7,9 +7,12 @@ public class CompanyStorage {
         if (size == companies.length) {
             extend();
         }
-        if(getCompanyById(company.getCompanyId()) != null){
-            System.out.println("Company with ID " + company.getCompanyId() + " already exists!");
+        try {
+            getCompanyById(company.getCompanyId());
+            System.out.println("Company with ID " + company.getCompanyId() + " already exists.");
             return;
+        } catch (CompanyNotFoundException e) {
+            // Չի գտնվել, կարող ենք ավելացնել
         }
         companies[size++] = company;
         System.out.println("Company successfully added!");
@@ -24,14 +27,13 @@ public class CompanyStorage {
             System.out.println(companies[i]);
         }
     }
-    public Company getCompanyById(String companyId){
+    public Company getCompanyById(String companyId) throws CompanyNotFoundException {
         for (int i = 0; i < size; i++) {
-            if(companies[i].getCompanyId().equals(companyId)){
+            if (companies[i] != null && companyId.equals(companies[i].getCompanyId())) {
                 return companies[i];
             }
-
         }
-        return null;
+        throw new CompanyNotFoundException("Company with ID " + companyId + " not found.");
     }
     public void deleteById(String companyId){
         int index = -1;
